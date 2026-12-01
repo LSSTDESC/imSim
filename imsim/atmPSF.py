@@ -433,7 +433,7 @@ def BuildAtmosphericPSF(config, base, ignore, gsparams, logger):
     image_pos = base['image_pos']
     boresight = atm.boresight
     field_pos = base['wcs'].posToWorld(image_pos, project_center=boresight)
-    if gsparams: gsparams = GSParams(**gsparams)
+    if gsparams: gsparams = galsim.GSParams(**gsparams)
     else: gsparams = None
 
     #logger.debug("Making PSF for pos %s",image_pos)
@@ -465,7 +465,7 @@ def BuildDoubleGaussianPSF(config, base, ignore, gsparams, logger):
     params, safe = galsim.config.GetAllParams(config, base, req=req, opt=opt)
     fwhm = params['fwhm']
     pixel_scale = params.get('pixel_scale', 0.2)
-    if gsparams: gsparams = GSParams(**gsparams)
+    if gsparams: gsparams = galsim.GSParams(**gsparams)
     else: gsparams = None
 
     # the expression below is derived by solving equation (30) of
@@ -516,7 +516,7 @@ def BuildKolmogorovPSF(config, base, ignore, gsparams, logger):
     airmass = params['airmass']
     rawSeeing = params['rawSeeing']
     band = params['band']
-    if gsparams: gsparams = GSParams(**gsparams)
+    if gsparams: gsparams = galsim.GSParams(**gsparams)
     else: gsparams = None
 
     # This code was provided by David Kirkby in a private communication
