@@ -28,8 +28,8 @@ class RubinDeepCoaddImageBuilder(LSST_ImageBuilderBase):  # noqa: N801
         if 'noise' not in base['image']:
             raise RuntimeError(
                 "A noise type needs to be specified for rendering the image. "
-                "The ``RubinDeepCoaddGaussianNoise`` type models the noise "
-                "level in the original coadd image and could be used here."
+                "The ``RubinDeepCoaddNoiseRealization`` type uses a noise "
+                "realization in the original coadd image and could be used here."
             )
 
         self.nobjects = self.getNObj(config, base, image_num, logger=logger)

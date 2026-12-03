@@ -66,10 +66,11 @@ image:
         band: $band
 
     noise:
-        type: RubinDeepCoaddGaussianNoise
+        type: RubinDeepCoaddNoiseRealization
         band: $band
         tract: $tract
         patch: $patch
+        noise_plane: 0
 
 psf:
     type: RubinDeepCoaddPSF
