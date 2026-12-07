@@ -23,12 +23,15 @@ class DeepCoadds:
     obtained via butler queries.  It caches PSF, wcs, visit, and noise
     information in order to minimize the number of butler.get calls.
     """
-    def __init__(self, butler, skymap_name, data_ids=None, dstype="deep_coadd"):
+    def __init__(self, repo, collection, skymap_name, data_ids=None,
+                 dstype="deep_coadd"):
         """
         Parameters
         ----------
-        butler : lsst.daf.butler.Butler
-            Butler for the data repo and collection containing the deep_coadds.
+        repo : str
+            Name of the data repo.
+        collection : str
+            Collection containeing the deep_coadds.
         skymap_name : str
             Name of the skymap to use, e.g., "lsst_cells_v2".
         data_ids: list
@@ -36,9 +39,10 @@ class DeepCoadds:
         dstype : str
             The dataset type of the cell-based coadds.  Default: "deep_coadd".
         """
-        self.butler = butler
+        self.repo = repo
+        self.collection = collection
         self.skymap_name = skymap_name
-        self.skymap = butler.get("skyMap", skymap=skymap_name)
+        self.skymap = self.butler.get("skyMap", skymap=skymap_name)
         self.data_ids = data_ids
         self.dstype = dstype
         self._psf_cache = {}
@@ -46,6 +50,10 @@ class DeepCoadds:
         self._wcs_cache = {}
         self._num_visits = {}
         self._noise_var = {}
+
+    @property
+    def butler(self):
+        return daf_butler.Butler(self.repo, collections=[self.collection])
 
     def get(self, index=None, data_id=None):
         """Return the deep_coadd using the index of the self.data_ids list,
@@ -176,7 +184,6 @@ class DeepCoaddLoader(InputLoader):
     def __init__(self):
         super().__init__(init_func=DeepCoadds, takes_logger=True,
                          use_proxy=False)
-        self.butler = None
         self.deep_coadd_list = None
 
     def getKwargs(self, config, base, logger):
@@ -191,10 +198,6 @@ class DeepCoaddLoader(InputLoader):
             "deep_coadd_list_file": str,
         }
         params, _ = GetAllParams(config, base, req=req, opt=opt)
-        if self.butler is None:
-            self.butler = daf_butler.Butler(params["repo"],
-                                            collections=[params["collection"]])
-
         deep_coadd_list_file = params.get("deep_coadd_list_file", None)
 
         if self.deep_coadd_list is None and deep_coadd_list_file is not None:
@@ -204,7 +207,8 @@ class DeepCoaddLoader(InputLoader):
                                     for row in zip(*[df[_] for _ in columns])]
 
         kwargs = {
-            "butler": self.butler,
+            "repo": params['repo'],
+            "collection": params['collection'],
             "skymap_name": params.get("skymap", "lsst_cells_v2"),
             "data_ids": self.deep_coadd_list,
             "dstype": params.get("dstype", "deep_coadd"),
