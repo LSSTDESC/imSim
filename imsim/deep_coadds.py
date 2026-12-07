@@ -55,8 +55,6 @@ class DeepCoadds:
             return None
         if data_id is None and index >= 0 and index < len(self.data_ids):
             data_id = self.data_ids[index]
-        elif data_id not in self.data_ids:
-            return None
         my_data_id = data_id.copy()
         my_data_id['skymap'] = self.skymap_name
         deep_coadd = self.butler.get(self.dstype, **my_data_id)
