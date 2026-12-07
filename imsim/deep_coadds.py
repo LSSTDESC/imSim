@@ -196,22 +196,40 @@ class DeepCoaddLoader(InputLoader):
             "skymap_name": str,
             "dstype": str,
             "deep_coadd_list_file": str,
+            "butler_query": str,
         }
         params, _ = GetAllParams(config, base, req=req, opt=opt)
         deep_coadd_list_file = params.get("deep_coadd_list_file", None)
+        repo = params['repo']
+        collection = params['collection']
+        dstype = params.get("dstype", "deep_coadd")
 
+        columns = ["band", "tract", "patch"]
         if self.deep_coadd_list is None and deep_coadd_list_file is not None:
             df = pd.read_parquet(deep_coadd_list_file)
-            columns = ["band", "tract", "patch"]
             self.deep_coadd_list = [dict(zip(columns, row))
                                     for row in zip(*[df[_] for _ in columns])]
+        else:
+            # Make a list of all available deep_coadds subject to
+            # the butler_query constraint.
+            where = params.get("butler_query", "")
+            butler = daf_butler.Butler(repo, collections=[collection])
+            refs = butler.query_datasets(dstype, where=where, limit=None)
+            logger.info("Found %s deep_coadds.", len(refs))
+            self.deep_coadd_list = [
+                dict( [ (key, ref.dataId[key]) for key in columns ] )
+                for ref in refs
+            ]
+            self.deep_coadd_list.sort(
+                key=lambda x: (x['tract'], x['patch'], x['band'])
+            )
 
         kwargs = {
-            "repo": params['repo'],
-            "collection": params['collection'],
+            "repo": repo,
+            "collection": collection,
             "skymap_name": params.get("skymap", "lsst_cells_v2"),
             "data_ids": self.deep_coadd_list,
-            "dstype": params.get("dstype", "deep_coadd"),
+            "dstype": dstype,
         }
         safe = True
         return kwargs, safe
